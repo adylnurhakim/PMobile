@@ -48,7 +48,5 @@ app.*.map.json
 .widget_preview/
 
 # --- PMobile ---
-/Modul/
-/docs/
-.checkpoint.md
+/Lokal/
 .env
