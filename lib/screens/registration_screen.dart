@@ -13,8 +13,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _birthDateController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  DateTime? _birthDate;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -23,6 +25,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _birthDateController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -61,6 +64,32 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     }
     if (value.trim().length < 10 || value.trim().length > 13) {
       return 'Nomor telepon harus 10-13 digit';
+    }
+    return null;
+  }
+
+  // Pilih tanggal lahir
+  Future<void> _pickBirthDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(2005),
+      firstDate: DateTime(1950),
+      lastDate: DateTime.now(),
+      helpText: 'Pilih Tanggal Lahir',
+    );
+    if (picked == null) return;
+    setState(() {
+      _birthDate = picked;
+      _birthDateController.text =
+          '${picked.day.toString().padLeft(2, '0')}/'
+          '${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+    });
+  }
+
+  // Validasi tanggal lahir
+  String? _validateBirthDate(String? value) {
+    if (_birthDate == null) {
+      return 'Tanggal lahir tidak boleh kosong';
     }
     return null;
   }
@@ -135,6 +164,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _nameController.clear();
     _emailController.clear();
     _phoneController.clear();
+    _birthDateController.clear();
+    _birthDate = null;
     _passwordController.clear();
     _confirmPasswordController.clear();
   }
@@ -200,6 +231,25 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   prefixIcon: Icons.phone,
                   keyboardType: TextInputType.phone,
                   validator: _validatePhone,
+                ),
+                // Field Tanggal Lahir
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: _birthDateController,
+                    readOnly: true,
+                    onTap: _pickBirthDate,
+                    decoration: InputDecoration(
+                      labelText: 'Tanggal Lahir',
+                      hintText: 'Pilih tanggal lahir',
+                      prefixIcon: const Icon(Icons.calendar_today),
+                      suffixIcon: const Icon(Icons.arrow_drop_down),
+                      border: const OutlineInputBorder(),
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                    ),
+                    validator: _validateBirthDate,
+                  ),
                 ),
                 // Field Password
                 Padding(
