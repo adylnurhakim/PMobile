@@ -17,6 +17,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   DateTime? _birthDate;
+  String? _gender;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -94,6 +95,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return null;
   }
 
+  // Validasi jenis kelamin
+  String? _validateGender(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Jenis kelamin tidak boleh kosong';
+    }
+    return null;
+  }
+
   // Validasi password
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
@@ -165,7 +174,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _emailController.clear();
     _phoneController.clear();
     _birthDateController.clear();
-    _birthDate = null;
+    setState(() {
+      _birthDate = null;
+      _gender = null;
+    });
     _passwordController.clear();
     _confirmPasswordController.clear();
   }
@@ -249,6 +261,37 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       fillColor: Colors.grey[50],
                     ),
                     validator: _validateBirthDate,
+                  ),
+                ),
+                // Field Jenis Kelamin
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey(_gender),
+                    initialValue: _gender,
+                    decoration: InputDecoration(
+                      labelText: 'Jenis Kelamin',
+                      prefixIcon: const Icon(Icons.wc),
+                      border: const OutlineInputBorder(),
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'Laki-laki',
+                        child: Text('Laki-laki'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Perempuan',
+                        child: Text('Perempuan'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      setState(() {
+                        _gender = value;
+                      });
+                    },
+                    validator: _validateGender,
                   ),
                 ),
                 // Field Password
