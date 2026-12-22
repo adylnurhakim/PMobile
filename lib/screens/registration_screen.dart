@@ -20,6 +20,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   String? _gender;
   bool _agreeTerms = false;
   bool _termsError = false;
+  int _passwordStrength = 0;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -105,6 +106,44 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return null;
   }
 
+  // Hitung kekuatan password: 0 kosong, 1 lemah, 2 sedang, 3 kuat
+  int _calculateStrength(String value) {
+    if (value.isEmpty) return 0;
+    if (value.length < 8) return 1;
+    final hasLetter = value.contains(RegExp(r'[A-Za-z]'));
+    final hasDigit = value.contains(RegExp(r'[0-9]'));
+    final hasUpper = value.contains(RegExp(r'[A-Z]'));
+    final hasLower = value.contains(RegExp(r'[a-z]'));
+    final hasSymbol = value.contains(RegExp(r'[^A-Za-z0-9]'));
+    if (hasUpper && hasLower && hasDigit && hasSymbol) return 3;
+    if (hasLetter && hasDigit) return 2;
+    return 1;
+  }
+
+  // Warna indikator sesuai tingkat kekuatan
+  Color get _strengthColor {
+    switch (_passwordStrength) {
+      case 3:
+        return Colors.green;
+      case 2:
+        return Colors.orange;
+      default:
+        return Colors.red;
+    }
+  }
+
+  // Label teks tingkat kekuatan
+  String get _strengthLabel {
+    switch (_passwordStrength) {
+      case 3:
+        return 'Kuat';
+      case 2:
+        return 'Sedang';
+      default:
+        return 'Lemah';
+    }
+  }
+
   // Validasi password
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
@@ -187,6 +226,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       _gender = null;
       _agreeTerms = false;
       _termsError = false;
+      _passwordStrength = 0;
     });
     _passwordController.clear();
     _confirmPasswordController.clear();
@@ -330,7 +370,44 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       fillColor: Colors.grey[50],
                     ),
                     obscureText: _obscurePassword,
+                    onChanged: (value) {
+                      setState(() {
+                        _passwordStrength = _calculateStrength(value);
+                      });
+                    },
                     validator: _validatePassword,
+                  ),
+                ),
+                // Indikator kekuatan password
+                Padding(
+                  padding: const EdgeInsets.only(left: 4.0, right: 4.0, bottom: 4.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: _passwordStrength / 3,
+                          minHeight: 6,
+                          backgroundColor: Colors.grey[300],
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            _strengthColor,
+                          ),
+                        ),
+                      ),
+                      if (_passwordStrength > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Text(
+                            'Kekuatan password: $_strengthLabel',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _strengthColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 // Field Konfirmasi Password
