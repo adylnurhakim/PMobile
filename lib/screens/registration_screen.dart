@@ -18,6 +18,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _confirmPasswordController = TextEditingController();
   DateTime? _birthDate;
   String? _gender;
+  bool _agreeTerms = false;
+  bool _termsError = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -133,10 +135,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   // Handler submit form
   void _submitForm() {
-    if (_formKey.currentState!.validate()) {
+    final isFormValid = _formKey.currentState!.validate();
+    if (!_agreeTerms) {
       setState(() {
-        _isLoading = true;
+        _termsError = true;
       });
+    }
+    if (!isFormValid || !_agreeTerms) return;
+
+    setState(() {
+      _isLoading = true;
+    });
       // Simulasi proses registrasi
       Future.delayed(const Duration(seconds: 2), () {
         if (!mounted) return;
@@ -164,7 +173,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
         );
       });
-    }
   }
 
   // Reset form
@@ -177,6 +185,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     setState(() {
       _birthDate = null;
       _gender = null;
+      _agreeTerms = false;
+      _termsError = false;
     });
     _passwordController.clear();
     _confirmPasswordController.clear();
@@ -352,7 +362,33 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     validator: _validateConfirmPassword,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 8),
+                // Checkbox Syarat & Ketentuan
+                CheckboxListTile(
+                  value: _agreeTerms,
+                  onChanged: (value) {
+                    setState(() {
+                      _agreeTerms = value ?? false;
+                      if (_agreeTerms) _termsError = false;
+                    });
+                  },
+                  title: const Text(
+                    'Setuju dengan Syarat & Ketentuan',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: Colors.deepPurple,
+                ),
+                if (_termsError)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 12.0, bottom: 4.0),
+                    child: Text(
+                      'Anda harus menyetujui syarat & ketentuan',
+                      style: TextStyle(color: Colors.red, fontSize: 12),
+                    ),
+                  ),
+                const SizedBox(height: 16),
                 // Tombol Submit
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submitForm,
