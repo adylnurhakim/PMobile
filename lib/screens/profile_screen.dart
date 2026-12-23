@@ -76,6 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = UserProvider.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profil'),
@@ -158,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 16),
                       Card(
-                        color: Colors.amber[50],
+                        color: isDark ? Colors.amber[900] : Colors.amber[50],
                         child: Padding(
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
@@ -166,7 +167,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.info, color: Colors.amber[800]),
+                                  Icon(
+                                    Icons.info,
+                                    color: isDark
+                                        ? Colors.amber[200]
+                                        : Colors.amber[800],
+                                  ),
                                   const SizedBox(width: 8),
                                   const Text(
                                     'Catatan Keamanan',
