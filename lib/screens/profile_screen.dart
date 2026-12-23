@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../providers/user_provider.dart';
 
@@ -20,7 +21,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
-    final provider = UserProvider.of(context);
+    final provider = context.read<UserProvider>();
     _nameController = TextEditingController(text: provider.user.name);
     _emailController = TextEditingController(text: provider.user.email);
   }
@@ -34,7 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _addFavorite() {
-    final provider = UserProvider.of(context);
+    final provider = context.read<UserProvider>();
     final item = _favoriteController.text.trim();
     if (item.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -54,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
-      final provider = UserProvider.of(context);
+      final provider = context.read<UserProvider>();
       final updatedUser = provider.user.copyWith(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
@@ -71,21 +72,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _logout() {
+    final provider = context.read<UserProvider>();
+    final navigator = Navigator.of(context);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Logout'),
         content: const Text('Apakah Anda yakin ingin logout?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              UserProvider.of(context).logout();
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              provider.logout();
+              navigator.pop();
             },
             child: const Text('Logout', style: TextStyle(color: Colors.red)),
           ),
@@ -96,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = UserProvider.of(context);
+    final provider = context.watch<UserProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'providers/user_provider.dart';
 import 'screens/home_screen.dart';
@@ -11,10 +12,10 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return UserProviderWrapper(
-      child: Builder(
-        builder: (context) {
-          final provider = UserProvider.of(context);
+    return ChangeNotifierProvider(
+      create: (_) => UserProvider()..loadUser(),
+      child: Consumer<UserProvider>(
+        builder: (context, provider, child) {
           return MaterialApp(
             title: 'State & Preferences',
             debugShowCheckedModeBanner: false,
