@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +12,9 @@ class UserProvider extends InheritedWidget {
   final bool isDarkMode;
   final VoidCallback toggleTheme;
   final int visitCount;
+  final List<String> favorites;
+  final Function(String) addFavorite;
+  final Function(String) removeFavorite;
   const UserProvider({
     super.key,
     required this.user,
@@ -20,6 +24,9 @@ class UserProvider extends InheritedWidget {
     required this.isDarkMode,
     required this.toggleTheme,
     required this.visitCount,
+    required this.favorites,
+    required this.addFavorite,
+    required this.removeFavorite,
     required super.child,
   });
   static UserProvider of(BuildContext context) {
@@ -33,7 +40,8 @@ class UserProvider extends InheritedWidget {
     return oldWidget.user != user ||
         oldWidget.isLoading != isLoading ||
         oldWidget.isDarkMode != isDarkMode ||
-        oldWidget.visitCount != visitCount;
+        oldWidget.visitCount != visitCount ||
+        !listEquals(oldWidget.favorites, favorites);
   }
 }
 
@@ -50,6 +58,7 @@ class _UserProviderWrapperState extends State<UserProviderWrapper> {
   bool _isLoading = true;
   bool _isDarkMode = false;
   int _visitCount = 0;
+  List<String> _favorites = [];
   @override
   void initState() {
     super.initState();
@@ -65,11 +74,13 @@ class _UserProviderWrapperState extends State<UserProviderWrapper> {
     final isDarkMode = prefs.getBool('is_dark_mode') ?? false;
     final visitCount = (prefs.getInt('visit_count') ?? 0) + 1;
     await prefs.setInt('visit_count', visitCount);
+    final favorites = prefs.getStringList('favorites') ?? <String>[];
     if (!mounted) return;
     setState(() {
       _user = User(name: name, email: email, isLoggedIn: isLoggedIn);
       _isDarkMode = isDarkMode;
       _visitCount = visitCount;
+      _favorites = List<String>.from(favorites);
       _isLoading = false;
     });
   }
@@ -109,6 +120,30 @@ class _UserProviderWrapperState extends State<UserProviderWrapper> {
     await prefs.setBool('is_dark_mode', newValue);
   }
 
+  // Menambah item favorit dan menyimpannya ke SharedPreferences
+  Future<void> _addFavorite(String item) async {
+    final trimmed = item.trim();
+    if (trimmed.isEmpty || _favorites.contains(trimmed)) return;
+    final updated = [..._favorites, trimmed];
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('favorites', updated);
+    if (!mounted) return;
+    setState(() {
+      _favorites = updated;
+    });
+  }
+
+  // Menghapus item favorit dari SharedPreferences
+  Future<void> _removeFavorite(String item) async {
+    final updated = _favorites.where((favorite) => favorite != item).toList();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('favorites', updated);
+    if (!mounted) return;
+    setState(() {
+      _favorites = updated;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return UserProvider(
@@ -119,6 +154,9 @@ class _UserProviderWrapperState extends State<UserProviderWrapper> {
       isDarkMode: _isDarkMode,
       toggleTheme: _toggleTheme,
       visitCount: _visitCount,
+      favorites: _favorites,
+      addFavorite: _addFavorite,
+      removeFavorite: _removeFavorite,
       child: widget.child,
     );
   }

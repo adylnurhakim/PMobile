@@ -12,6 +12,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _emailController;
+  final _favoriteController = TextEditingController();
   bool _initialized = false;
 
   @override
@@ -28,7 +29,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _favoriteController.dispose();
     super.dispose();
+  }
+
+  void _addFavorite() {
+    final provider = UserProvider.of(context);
+    final item = _favoriteController.text.trim();
+    if (item.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Item favorit tidak boleh kosong')),
+      );
+      return;
+    }
+    if (provider.favorites.contains(item)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Item favorit sudah ada di daftar')),
+      );
+      return;
+    }
+    provider.addFavorite(item);
+    _favoriteController.clear();
   }
 
   void _saveProfile() {
@@ -155,6 +176,95 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           backgroundColor: Colors.deepPurple,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.favorite,
+                                    color: Colors.deepPurple,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Daftar Favorit',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextFormField(
+                                      key: const Key('favorite_input'),
+                                      controller: _favoriteController,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Item Favorit Baru',
+                                        hintText: 'Misal: Membaca, Coding',
+                                        prefixIcon: Icon(Icons.favorite_border),
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      onFieldSubmitted: (_) => _addFavorite(),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton(
+                                    key: const Key('favorite_add_button'),
+                                    onPressed: _addFavorite,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.deepPurple,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 16,
+                                      ),
+                                    ),
+                                    child: const Icon(Icons.add),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              if (provider.favorites.isEmpty)
+                                const Text(
+                                  'Belum ada favorit.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                )
+                              else
+                                ...provider.favorites.map(
+                                  (item) => ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const Icon(
+                                      Icons.favorite,
+                                      color: Colors.deepPurple,
+                                      size: 20,
+                                    ),
+                                    title: Text(item),
+                                    trailing: IconButton(
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        color: Colors.red,
+                                      ),
+                                      tooltip: 'Hapus $item',
+                                      onPressed: () =>
+                                          provider.removeFavorite(item),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
