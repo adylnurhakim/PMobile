@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../providers/user_provider.dart';
 
@@ -53,22 +54,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _favoriteController.clear();
   }
 
-  void _saveProfile() {
-    if (_formKey.currentState!.validate()) {
-      final provider = context.read<UserProvider>();
-      final updatedUser = provider.user.copyWith(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        isLoggedIn: true,
+  // Menampilkan pesan error validasi keamanan
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
-      provider.updateUser(updatedUser);
-      ScaffoldMessenger.of(context).showSnackBar(
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+    final provider = context.read<UserProvider>();
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+
+    // 1. Validasi keamanan: nama tidak boleh mengandung karakter berbahaya
+    final dangerousChar = RegExp(r'[<>]');
+    if (dangerousChar.hasMatch(name)) {
+      _showError(
+        'Nama tidak boleh mengandung karakter berbahaya seperti < atau >',
+      );
+      return;
+    }
+
+    // 2. Validasi keamanan: cek apakah email sudah digunakan
+    final prefs = await SharedPreferences.getInstance();
+    final savedEmail = prefs.getString('user_email');
+    final isOwnEmail = provider.user.isLoggedIn &&
+        provider.user.email.toLowerCase() == email.toLowerCase();
+    if (savedEmail != null &&
+        savedEmail.isNotEmpty &&
+        savedEmail.toLowerCase() == email.toLowerCase() &&
+        !isOwnEmail) {
+      _showError('Email sudah digunakan. Gunakan email lain.');
+      return;
+    }
+
+    final updatedUser = provider.user.copyWith(
+      name: name,
+      email: email,
+      isLoggedIn: true,
+    );
+    await provider.updateUser(updatedUser);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         const SnackBar(
           content: Text('Profil berhasil disimpan'),
           backgroundColor: Colors.green,
         ),
       );
-    }
   }
 
   void _logout() {
@@ -137,6 +174,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 24),
                       TextFormField(
+                        key: const Key('name_input'),
                         controller: _nameController,
                         decoration: const InputDecoration(
                           labelText: 'Nama',
@@ -152,6 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
+                        key: const Key('email_input'),
                         controller: _emailController,
                         decoration: const InputDecoration(
                           labelText: 'Email',
