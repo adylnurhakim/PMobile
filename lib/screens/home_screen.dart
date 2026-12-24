@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/secure_storage_service.dart';
+import 'login_screen.dart';
 import 'user_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -40,6 +41,17 @@ class _HomeScreenState extends State<HomeScreen> {
       return '${token.substring(0, 10)}...';
     }
     return token;
+  }
+
+  Future<void> _openLogin() async {
+    final loggedIn = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+    );
+    if (!mounted) return;
+    if (loggedIn == true) {
+      await _checkToken();
+    }
   }
 
   Future<void> _saveToken() async {
@@ -92,6 +104,80 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Section 0: Status Login
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.person, color: Colors.deepPurple),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Status Login',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Icon(
+                            _hasToken
+                                ? Icons.verified_user
+                                : Icons.person_outline,
+                            color: _hasToken ? Colors.green : Colors.orange,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _hasToken ? 'Sudah Login' : 'Belum Login',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: _hasToken
+                                        ? Colors.green[800]
+                                        : Colors.orange[800],
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _hasToken
+                                      ? 'Token aktif: ${_formatTokenPreview(_savedToken ?? '')}'
+                                      : 'Login untuk menyimpan token ke secure storage.',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _openLogin,
+                          icon: const Icon(Icons.login),
+                          label: Text(_hasToken ? 'Login Ulang' : 'Login'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.deepPurple,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               // Section 1: Secure Storage
               Card(
                 child: Padding(
