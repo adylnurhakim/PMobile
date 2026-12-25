@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../models/post.dart';
-import '../services/api_service.dart';
+import '../repositories/post_repository.dart';
+import '../repositories/post_repository_impl.dart';
 
+/// Halaman untuk menampilkan daftar post.
+///
+/// Halaman ini menggunakan [PostRepository] untuk mengambil data,
+/// sehingga UI tidak bergantung langsung pada [ApiService].
 class PostListScreen extends StatefulWidget {
-  const PostListScreen({super.key});
+  final PostRepository? repository;
+  const PostListScreen({super.key, this.repository});
   @override
   State<PostListScreen> createState() => _PostListScreenState();
 }
 
 class _PostListScreenState extends State<PostListScreen> {
-  final ApiService _apiService = ApiService();
+  late final PostRepository _repository;
   List<Post> _posts = [];
   bool _isLoading = true;
   String? _errorMessage;
   @override
   void initState() {
     super.initState();
+    _repository = widget.repository ?? PostRepositoryImpl();
     _loadPosts();
   }
 
@@ -26,7 +33,7 @@ class _PostListScreenState extends State<PostListScreen> {
       _errorMessage = null;
     });
     try {
-      final posts = await _apiService.getPosts();
+      final posts = await _repository.getPosts();
       setState(() {
         _posts = posts;
         _isLoading = false;
