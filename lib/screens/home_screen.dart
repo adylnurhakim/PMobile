@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/user_provider.dart';
 import '../services/secure_storage_service.dart';
 import 'login_screen.dart';
 import 'post_list_screen.dart';
+import 'profile_screen.dart';
 import 'user_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -136,6 +139,29 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Secure Storage & HTTP'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
+        actions: [
+          Consumer<UserProvider>(
+            builder: (context, provider, child) => IconButton(
+              icon: Icon(
+                provider.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+              ),
+              tooltip: provider.isDarkMode ? 'Mode Terang' : 'Mode Gelap',
+              onPressed: provider.toggleTheme,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: 'Profil',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
