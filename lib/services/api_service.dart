@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../models/post.dart';
 import '../models/user.dart';
+import '../utils/logger.dart';
 
 /// Service untuk komunikasi HTTP dengan REST API.
 ///
@@ -124,12 +125,16 @@ class ApiService {
 
   /// Logging request yang aman (tidak mencetak token/API key).
   void _logRequest(String method, String endpoint) {
-    print('[$method] $endpoint');
+    Logger.debug('$method $endpoint', tag: 'API');
   }
 
   /// Logging response yang aman (hanya status code).
   void _logResponse(int statusCode) {
-    print('Response status: $statusCode');
+    if (statusCode >= 200 && statusCode < 300) {
+      Logger.info('Response status: $statusCode', tag: 'API');
+    } else {
+      Logger.warning('Response status: $statusCode', tag: 'API');
+    }
   }
 
   /// Menutup client.

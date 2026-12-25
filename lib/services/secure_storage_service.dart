@@ -1,5 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../utils/logger.dart';
+
 class SecureStorageService {
   static const _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -12,27 +14,30 @@ class SecureStorageService {
   Future<void> saveToken(String token) async {
     await _storage.write(key: _tokenKey, value: token);
     // ✅ Logging aman: tidak mencetak token
-    print('Token berhasil disimpan');
+    Logger.debug('Token berhasil disimpan', tag: 'SecureStorage');
   }
 
   // Membaca token
   Future<String?> getToken() async {
     final token = await _storage.read(key: _tokenKey);
     // ✅ Logging aman: hanya menyebutkan status
-    print(token != null ? 'Token ditemukan' : 'Token tidak ditemukan');
+    Logger.debug(
+      token != null ? 'Token ditemukan' : 'Token tidak ditemukan',
+      tag: 'SecureStorage',
+    );
     return token;
   }
 
   // Menghapus token
   Future<void> deleteToken() async {
     await _storage.delete(key: _tokenKey);
-    print('Token berhasil dihapus');
+    Logger.debug('Token berhasil dihapus', tag: 'SecureStorage');
   }
 
   // Menyimpan PIN
   Future<void> savePin(String pin) async {
     await _storage.write(key: _pinKey, value: pin);
-    print('PIN berhasil disimpan');
+    Logger.debug('PIN berhasil disimpan', tag: 'SecureStorage');
   }
 
   // Membaca PIN
@@ -43,7 +48,7 @@ class SecureStorageService {
   // Menghapus semua data
   Future<void> deleteAll() async {
     await _storage.deleteAll();
-    print('Semua data berhasil dihapus');
+    Logger.debug('Semua data berhasil dihapus', tag: 'SecureStorage');
   }
 
   // Cek keberadaan token

@@ -6,6 +6,7 @@ import 'config/app_config.dart';
 import 'config/dependency_injector.dart';
 import 'providers/user_provider.dart';
 import 'screens/home_screen.dart';
+import 'utils/logger.dart';
 
 /// Entry point aplikasi.
 ///
@@ -16,7 +17,10 @@ Future<void> main() async {
   await dotenv.load(fileName: ".env");
   // Periksa konfigurasi
   if (!AppConfig.isConfigured()) {
-    print('⚠️ Konfigurasi .env tidak lengkap. Periksa file .env Anda.');
+    Logger.warning(
+      'Konfigurasi .env tidak lengkap. Periksa file .env Anda.',
+      tag: 'Config',
+    );
   }
   runApp(const MyApp());
 }
