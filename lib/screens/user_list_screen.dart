@@ -1,45 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../config/dependency_injector.dart';
 import '../models/user.dart';
-import '../services/api_service.dart';
+import '../repositories/user_repository.dart';
 import '../widgets/user_card.dart';
 
+/// Halaman untuk menampilkan daftar pengguna.
+///
+/// Halaman ini menggunakan [UserRepository] dari [DependencyInjector]
+/// untuk mengambil data, sehingga UI tidak bergantung langsung pada
+/// [ApiService].
 class UserListScreen extends StatefulWidget {
-  const UserListScreen({super.key});
+  final UserRepository? repository;
+  const UserListScreen({super.key, this.repository});
   @override
   State<UserListScreen> createState() => _UserListScreenState();
 }
 
 class _UserListScreenState extends State<UserListScreen> {
-  final ApiService _apiService = ApiService();
-  final TextEditingController _searchController = TextEditingController();
+  late final UserRepository _repository;
   List<User> _users = [];
-  String _searchQuery = '';
   bool _isLoading = true;
   String? _errorMessage;
   @override
   void initState() {
     super.initState();
+    _repository =
+        widget.repository ?? context.read<DependencyInjector>().userRepository;
     _loadUsers();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  // Filter daftar user berdasarkan nama atau email
-  List<User> get _filteredUsers {
-    final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _users;
-    return _users
-        .where(
-          (user) =>
-              user.name.toLowerCase().contains(query) ||
-              user.email.toLowerCase().contains(query),
-        )
-        .toList();
   }
 
   Future<void> _loadUsers() async {
@@ -48,14 +37,14 @@ class _UserListScreenState extends State<UserListScreen> {
       _errorMessage = null;
     });
     try {
-      final users = await _apiService.getUsers();
+      final users = await _repository.getUsers();
       setState(() {
         _users = users;
         _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _errorMessage = e.toString();
         _isLoading = false;
       });
     }
@@ -76,48 +65,11 @@ class _UserListScreenState extends State<UserListScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Cari nama atau email...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {
-                            _searchQuery = '';
-                          });
-                        },
-                        tooltip: 'Hapus pencarian',
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                filled: true,
-                fillColor: Colors.grey[50],
-              ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
-            ),
-          ),
-          Expanded(child: _buildBody()),
-        ],
-      ),
+      body: _buildBody(),
     );
   }
 
   Widget _buildBody() {
-    // Loading state
     if (_isLoading) {
       return const Center(
         child: Column(
@@ -130,7 +82,6 @@ class _UserListScreenState extends State<UserListScreen> {
         ),
       );
     }
-    // Error state
     if (_errorMessage != null) {
       return Center(
         child: Padding(
@@ -161,49 +112,16 @@ class _UserListScreenState extends State<UserListScreen> {
         ),
       );
     }
-    // Empty state
     if (_users.isEmpty) {
       return const Center(child: Text('Tidak ada data pengguna'));
     }
-    final filteredUsers = _filteredUsers;
-    // Hasil pencarian kosong
-    if (filteredUsers.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.search_off, size: 64, color: Colors.grey),
-              const SizedBox(height: 16),
-              const Text(
-                'Pengguna Tidak Ditemukan',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Tidak ada pengguna yang cocok dengan "${_searchQuery.trim()}".',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    // Success state
     return RefreshIndicator(
       onRefresh: _loadUsers,
       child: ListView.builder(
-        itemCount: filteredUsers.length,
+        itemCount: _users.length,
         itemBuilder: (context, index) {
-          final user = filteredUsers[index];
-          return UserCard(
-            user: user,
-            onTap: () {
-              _showUserDetail(user);
-            },
-          );
+          final user = _users[index];
+          return UserCard(user: user, onTap: () => _showUserDetail(user));
         },
       ),
     );
