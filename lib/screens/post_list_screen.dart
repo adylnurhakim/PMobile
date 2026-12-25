@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../config/dependency_injector.dart';
 import '../models/post.dart';
 import '../repositories/post_repository.dart';
-import '../repositories/post_repository_impl.dart';
 
 /// Halaman untuk menampilkan daftar post.
 ///
-/// Halaman ini menggunakan [PostRepository] untuk mengambil data,
-/// sehingga UI tidak bergantung langsung pada [ApiService].
+/// Halaman ini menggunakan [PostRepository] dari [DependencyInjector]
+/// untuk mengambil data, sehingga UI tidak bergantung langsung pada
+/// [ApiService].
 class PostListScreen extends StatefulWidget {
   final PostRepository? repository;
   const PostListScreen({super.key, this.repository});
@@ -23,7 +25,8 @@ class _PostListScreenState extends State<PostListScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? PostRepositoryImpl();
+    _repository =
+        widget.repository ?? context.read<DependencyInjector>().postRepository;
     _loadPosts();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 
 import 'config/app_config.dart';
+import 'config/dependency_injector.dart';
 import 'providers/user_provider.dart';
 import 'screens/home_screen.dart';
 
@@ -24,8 +25,11 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => UserProvider()..loadUser(),
+    return MultiProvider(
+      providers: [
+        Provider<DependencyInjector>.value(value: DependencyInjector.instance),
+        ChangeNotifierProvider(create: (_) => UserProvider()..loadUser()),
+      ],
       child: Consumer<UserProvider>(
         builder: (context, provider, child) {
           return MaterialApp(

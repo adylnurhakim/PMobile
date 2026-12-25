@@ -6,15 +6,19 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// base URL dan API key, sehingga tidak ada hardcoded credential
 /// di dalam kode sumber.
 class AppConfig {
+  /// Environment yang sudah dimuat, atau map kosong jika `.env` belum dimuat.
+  static Map<String, String> get _env =>
+      dotenv.isInitialized ? dotenv.env : const {};
+
   /// Base URL untuk API.
   ///
   /// Diambil dari environment variable `BASE_URL`.
-  static String get baseUrl => dotenv.env['BASE_URL'] ?? '';
+  static String get baseUrl => _env['BASE_URL'] ?? '';
 
   /// API key untuk autentikasi.
   ///
   /// Diambil dari environment variable `API_KEY`.
-  static String get apiKey => dotenv.env['API_KEY'] ?? '';
+  static String get apiKey => _env['API_KEY'] ?? '';
 
   /// Timeout untuk request HTTP (dalam detik).
   static const int timeoutSeconds = 10;
